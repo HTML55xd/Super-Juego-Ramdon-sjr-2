@@ -1,79 +1,89 @@
 name: Build Signed APK for Galaxy Store
+
 on:
-push:
-branches: [ main, master, principal ]
-workflow_dispatch:
+  push:
+    branches: [ main, master, principal ]
+  workflow_dispatch:
+
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- name: Descargar código del repositorio
-uses: actions/checkout@v4
-- name: Configurar Node.js
-uses: actions/setup-node@v4
-with:
-node-version: '20'
-- name: Configurar Java 17
-uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '17'
-- name: Instalar Android SDK y herramientas de compilación
-run: |
-sudo apt-get update
-sudo apt-get install -y wget unzip
-mkdir -p $HOME/android-sdk/cmdline-tools
-wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
-unzip -q cmdline-tools.zip -d $HOME/android-sdk/cmdline-tools
-mv HOME/android-sdk/cmdline-tools/cmdline-toolsHOME/android-sdk/cmdline-tools/latest
-rm cmdline-tools.zip
-export ANDROID_HOME=$HOME/android-sdk
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
-yes | sdkmanager --licenses > /dev/null
-sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
-- name: Preparar proyecto web para Capacitor
-run: |
-mkdir -p www
-if [ -f "index.html" ]; then
-cp index.html www/index.html
-elif [ -f "sjr.index.html" ]; then
-cp sjr.index.html www/index.html
-else
-echo "No se encontró index.html en la raíz del repositorio"
-exit 1
-fi
-npm init -y
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "Super Juego Random" "com.superjuego.random" --web-dir=www
-npx cap add android
-npx cap copy android
-- name: Generar keystore, compilar y firmar APK
-run: |
-export ANDROID_HOME=$HOME/android-sdk
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0
-cd android
-keytool -genkeypair -v 
--keystore release-key.jks 
--alias superjuego 
--keyalg RSA 
--keysize 2048 
--validity 10000 
--storepass SuperJuego123 
--keypass SuperJuego123 
--dname "CN=SuperJuegoRandom, OU=Games, O=SuperJuego, L=Miranda, S=Carabobo, C=VE"
-./gradlew assembleRelease
-ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
-SIGNED_APK="app/build/outputs/apk/release/SuperJuegoRandom-signed.apk"
-zipalign -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$ALIGNED_APK"
-apksigner sign 
---ks release-key.jks 
---ks-key-alias superjuego 
---ks-pass pass:SuperJuego123 
---key-pass pass:SuperJuego123 
---out "$SIGNED_APK" 
-"$ALIGNED_APK"
-- name: Subir APK firmado como artefacto
-uses: actions/upload-artifact@v4
-with:
-name: SuperJuegoRandom-GalaxyStore-APK
-path: android/app/build/outputs/apk/release/SuperJuegoRandom-signed.apk
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar Android SDK y herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d $HOME/android-sdk/cmdline-tools
+          mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
+          rm cmdline-tools.zip
+          export ANDROID_HOME=$HOME/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Preparar proyecto web para Capacitor
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "sjr.index.html" ]; then
+            cp sjr.index.html www/index.html
+          else
+            echo "No se encontro index.html"
+            exit 1
+          fi
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Super Juego Random" "com.superjuego.random" --web-dir=www
+          npx cap add android
+          npx cap copy android
+
+      - name: Generar keystore, compilar y firmar APK
+        run: |
+          export ANDROID_HOME=$HOME/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/34.0.0
+          cd android
+          keytool -genkeypair -v \
+            -keystore release-key.jks \
+            -alias superjuego \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass SuperJuego123 \
+            -keypass SuperJuego123 \
+            -dname "CN=SuperJuegoRandom, OU=Games, O=SuperJuego, L=Miranda, S=Carabobo, C=VE"
+          ./gradlew assembleRelease
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          SIGNED_APK="app/build/outputs/apk/release/SuperJuegoRandom-signed.apk"
+          zipalign -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$ALIGNED_APK"
+          apksigner sign \
+            --ks release-key.jks \
+            --ks-key-alias superjuego \
+            --ks-pass pass:SuperJuego123 \
+            --key-pass pass:SuperJuego123 \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+      - name: Subir APK firmado como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperJuegoRandom-GalaxyStore-APK
+          path: android/app/build/outputs/apk/release/SuperJuegoRandom-signed.apk
+          
