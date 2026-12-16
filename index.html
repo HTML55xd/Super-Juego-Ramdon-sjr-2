@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="es>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Juego Random Deluxe 🎲</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-game {
+      font-family: 'Fredoka One', cursive;
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-bounce {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.93);
+    }
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(236, 72, 153, 0.6)); }
+      50% { filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.9)); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-purple-800 via-pink-700 to-amber-600 min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden transition-colors duration-500" id="main-body">
+
+  <!-- MODAL DE CONTRASEÑA / PIN Y ALERTAS -->
+  <div id="modal-container" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-dark max-w-md w-full p-6 rounded-3xl text-white text-center shadow-2xl border border-white/20">
+      <div id="modal-icon" class="text-5xl mb-3">🔒</div>
+      <h3 id="modal-title" class="text-2xl font-game text-amber-300 mb-2">Bloqueado</h3>
+      <p id="modal-desc" class="text-xs text-slate-300 mb-4">Introduce la contraseña para continuar:</p>
+      
+      <div id="pin-input-wrapper" class="mb-5 hidden">
+        <input type="password" id="modal-pin-input" placeholder="PIN de seguridad" maxlength="12" class="w-full text-center tracking-widest text-xl bg-slate-900 border border-amber-400/50 rounded-xl px-4 py-2 font-mono text-amber-300 focus:outline-none">
+        <p id="pin-error" class="text-xs text-red-400 mt-1 hidden">Contraseña incorrecta</p>
+      </div>
+
+      <div id="modal-actions" class="flex justify-center gap-3">
+        <button onclick="closeModal()" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl font-bold text-xs btn-bounce" id="modal-cancel-btn">Cancelar</button>
+        <button id="modal-confirm-btn" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-900 rounded-xl font-game text-xs btn-bounce">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITOR DE FOTO DE PERFIL -->
+  <div id="avatar-editor-modal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-dark max-w-lg w-full p-5 rounded-3xl text-white shadow-2xl border border-white/20 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-game text-amber-300">Personalizar Avatar 🎨</h3>
+        <button onclick="closeAvatarEditorModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-2">1. Elige un Avatar predeterminado o de tu galería:</label>
+        <div class="grid grid-cols-5 gap-2 mb-3">
+          <button onclick="selectPresetAvatar('🎮')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🎮</button>
+          <button onclick="selectPresetAvatar('🐱')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🐱</button>
+          <button onclick="selectPresetAvatar('🍞')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🍞</button>
+          <button onclick="selectPresetAvatar('⚡')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">⚡</button>
+          <button onclick="selectPresetAvatar('🤖')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🤖</button>
+          <button onclick="selectPresetAvatar('👑')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">👑</button>
+          <button onclick="selectPresetAvatar('🦊')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🦊</button>
+          <button onclick="selectPresetAvatar('👾')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">👾</button>
+          <button onclick="selectPresetAvatar('🔥')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🔥</button>
+          <button onclick="selectPresetAvatar('🌟')" class="w-10 h-10 bg-slate-800 rounded-xl text-2xl flex items-center justify-center border border-white/10 hover:border-amber-400 btn-bounce">🌟</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="loadAvatarFromFile(event)">
+          <button onclick="document.getElementById('avatar-file-input').click()" class="w-full py-2 bg-purple-600/50 hover:bg-purple-600/70 border border-purple-400/30 rounded-xl font-bold text-xs flex items-center justify-center gap-2 btn-bounce">
+            <i class="fa-solid fa-image"></i> Cargar foto de Galería 🖼️
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 border-t border-white/10 pt-3">
+        <label class="block text-xs font-bold text-slate-300">2. Edita y añade texto / emojis (Arrastra en el canvas para mover):</label>
+        
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="avatar-text-input" placeholder="Escribe texto..." class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+          <button onclick="addTextToAvatarCanvas()" class="px-3 py-1.5 bg-amber-400 text-slate-900 rounded-xl font-game text-xs btn-bounce">+ Texto</button>
+        </div>
+
+        <div class="flex items-center gap-1 overflow-x-auto py-1">
+          <span class="text-[11px] text-slate-400 shrink-0">Emojis:</span>
+          <button onclick="addEmojiToAvatarCanvas('🔥')" class="px-2 py-1 bg-slate-800 rounded-lg text-sm hover:bg-slate-700">🔥</button>
+          <button onclick="addEmojiToAvatarCanvas('⭐')" class="px-2 py-1 bg-slate-800 rounded-lg text-sm hover:bg-slate-700">⭐</button>
+          <button onclick="addEmojiToAvatarCanvas('😎')" class="px-2 py-1 bg-slate-800 rounded-lg text-sm hover:bg-slate-700">😎</button>
+          <button onclick="addEmojiToAvatarCanvas('💖')" class="px-2 py-1 bg-slate-800 rounded-lg text-sm hover:bg-slate-700">💖</button>
+          <button onclick="addEmojiToAvatarCanvas('🎉')" class="px-2 py-1 bg-slate-800 rounded-lg text-sm hover:bg-slate-700">🎉</button>
+          <button onclick="clearCanvasOverlays()" class="px-2 py-1 bg-red-500/30 text-red-300 rounded-lg text-[10px] font-bold ml-auto">Limpiar</button>
+        </div>
+
+        <div class="flex justify-center my-2">
+          <canvas id="avatar-canvas" width="220" height="220" class="border-2 border-amber-400/50 rounded-2xl bg-slate-900 cursor-move shadow-inner"></canvas>
+        </div>
+      </div>
+
+      <button onclick="saveCustomAvatar()" class="w-full py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 rounded-xl font-game text-sm btn-bounce shadow-lg">
+        Guardar Foto de Perfil
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER NAVEGACIÓN -->
+  <header class="w-full p-4 max-w-5xl mx-auto">
+    <div class="glass-dark rounded-3xl p-3 flex justify-between items-center text-white shadow-xl">
+      <div class="flex items-center gap-2 pl-2">
+        <span class="text-3xl floating">🎲</span>
+        <div>
+          <h1 class="text-xl md:text-2xl font-game tracking-wide text-amber-300">SUPER JUEGO RANDOM</h1>
+          <div class="text-[10px] text-pink-300 font-bold tracking-widest uppercase">Edición Deluxe PRO</div>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-400/20 border border-amber-300/40 px-3 py-1.5 rounded-full flex items-center gap-2 font-bold text-amber-200 text-xs md:text-sm">
+          <i class="fa-solid fa-coins text-amber-300"></i>
+          <span id="global-coins">0</span> <span data-i18n="lbl_pts">pts</span>
+        </div>
+        <button onclick="switchTab('account')" class="w-9 h-9 rounded-full bg-purple-600 border border-white/20 flex items-center justify-center text-sm text-white btn-bounce" title="Mi Cuenta">
+          <i class="fa-solid fa-user"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas principales -->
+    <nav class="flex justify-center flex-wrap gap-2 mt-4">
+      <button onclick="switchTab('minigames')" id="tab-minigames" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-white text-purple-900 shadow-lg btn-bounce">
+        <i class="fa-solid fa-gamepad"></i> <span data-i18n="tab_games">Juegos</span>
+      </button>
+      <button onclick="switchTab('lists')" id="tab-lists" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-list-ul"></i> <span data-i18n="tab_lists">Listas</span>
+      </button>
+      <button onclick="switchTab('store')" id="tab-store" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-store"></i> <span data-i18n="tab_store">Tienda</span>
+      </button>
+      <button onclick="switchTab('chill')" id="tab-chill" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-mug-hot"></i> <span data-i18n="tab_chill">Relax</span>
+      </button>
+      <button onclick="switchTab('account')" id="tab-account" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-user-gear"></i> <span data-i18n="tab_account">Cuenta</span>
+      </button>
+      <button onclick="switchTab('ai')" id="tab-ai" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-robot"></i> <span data-i18n="tab_ai">Ayuda IA</span>
+      </button>
+      <button onclick="switchTab('settings')" id="tab-settings" class="nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce">
+        <i class="fa-solid fa-gear"></i> <span data-i18n="tab_settings">Ajustes</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="w-full max-w-5xl mx-auto px-4 flex-grow flex flex-col justify-center my-2">
+
+    <!-- ==================== TAB 1: MINIJUEGOS ==================== -->
+    <section id="sec-minigames" class="space-y-6">
+      
+      <div id="minigame-menu" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Tarjeta 1: Lluvia de Pan -->
+        <div class="glass-dark rounded-3xl p-5 text-white flex flex-col justify-between hover:scale-[1.01] transition-all shadow-2xl border border-white/20 relative" id="card-bread">
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/30 flex items-center justify-center text-3xl border border-amber-400/40">🍞</div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleFavorite('bread')" class="text-xl text-slate-500 hover:text-amber-400 btn-bounce" id="fav-bread" title="Destacar"><i class="fa-solid fa-star"></i></button>
+                <button onclick="openGameSettingsModal('bread')" class="text-xl text-slate-400 hover:text-white btn-bounce" title="Ajustes de este juego"><i class="fa-solid fa-sliders"></i></button>
+              </div>
+            </div>
+            <h2 class="text-xl font-game text-amber-300 flex items-center gap-2">
+              Lluvia de Pan <span id="badge-lock-bread" class="hidden text-xs bg-red-500/80 border border-red-400 px-2 py-0.5 rounded-full">🔒 PIN</span>
+            </h2>
+            <p class="text-slate-300 text-xs mt-1" data-i18n="desc_bread">¡Atrapa el pan volador antes de que caiga! Cuidado con las bombas.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs text-amber-200 font-bold" id="diff-bread-lbl">Dificultad: Normal</span>
+            <button onclick="tryStartGame('bread')" class="py-2.5 px-5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 rounded-xl font-game text-sm shadow-md btn-bounce">
+              <span data-i18n="btn_play">¡JUGAR!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Reflejos Flash -->
+        <div class="glass-dark rounded-3xl p-5 text-white flex flex-col justify-between hover:scale-[1.01] transition-all shadow-2xl border border-white/20 relative" id="card-reflex">
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-cyan-500/30 flex items-center justify-center text-3xl border border-cyan-400/40">⚡</div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleFavorite('reflex')" class="text-xl text-slate-500 hover:text-amber-400 btn-bounce" id="fav-reflex" title="Destacar"><i class="fa-solid fa-star"></i></button>
+                <button onclick="openGameSettingsModal('reflex')" class="text-xl text-slate-400 hover:text-white btn-bounce" title="Ajustes de este juego"><i class="fa-solid fa-sliders"></i></button>
+              </div>
+            </div>
+            <h2 class="text-xl font-game text-cyan-300 flex items-center gap-2">
+              Reflejos Flash <span id="badge-lock-reflex" class="hidden text-xs bg-red-500/80 border border-red-400 px-2 py-0.5 rounded-full">🔒 PIN</span>
+            </h2>
+            <p class="text-slate-300 text-xs mt-1" data-i18n="desc_reflex">Pulsa la luz verde lo más rápido posible cuando cambie de color.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs text-cyan-200 font-bold" id="diff-reflex-lbl">Dificultad: Normal</span>
+            <button onclick="tryStartGame('reflex')" class="py-2.5 px-5 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-900 rounded-xl font-game text-sm shadow-md btn-bounce">
+              <span data-i18n="btn_play">¡JUGAR!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Memo-Pan -->
+        <div class="glass-dark rounded-3xl p-5 text-white flex flex-col justify-between hover:scale-[1.01] transition-all shadow-2xl border border-white/20 relative" id="card-memory">
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/30 flex items-center justify-center text-3xl border border-emerald-400/40">🧠</div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleFavorite('memory')" class="text-xl text-slate-500 hover:text-amber-400 btn-bounce" id="fav-memory" title="Destacar"><i class="fa-solid fa-star"></i></button>
+                <button onclick="openGameSettingsModal('memory')" class="text-xl text-slate-400 hover:text-white btn-bounce" title="Ajustes de este juego"><i class="fa-solid fa-sliders"></i></button>
+              </div>
+            </div>
+            <h2 class="text-xl font-game text-emerald-300 flex items-center gap-2">
+              Memo-Pan <span id="badge-lock-memory" class="hidden text-xs bg-red-500/80 border border-red-400 px-2 py-0.5 rounded-full">🔒 PIN</span>
+            </h2>
+            <p class="text-slate-300 text-xs mt-1" data-i18n="desc_memory">Encuentra todas las parejas de panecillos y emojis.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs text-emerald-200 font-bold" id="diff-memory-lbl">Dificultad: Normal</span>
+            <button onclick="tryStartGame('memory')" class="py-2.5 px-5 bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-900 rounded-xl font-game text-sm shadow-md btn-bounce">
+              <span data-i18n="btn_play">¡JUGAR!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Clicker Veloz -->
+        <div class="glass-dark rounded-3xl p-5 text-white flex flex-col justify-between hover:scale-[1.01] transition-all shadow-2xl border border-white/20 relative" id="card-clicker">
+          <div>
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-pink-500/30 flex items-center justify-center text-3xl border border-pink-400/40">🎯</div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleFavorite('clicker')" class="text-xl text-slate-500 hover:text-amber-400 btn-bounce" id="fav-clicker" title="Destacar"><i class="fa-solid fa-star"></i></button>
+                <button onclick="openGameSettingsModal('clicker')" class="text-xl text-slate-400 hover:text-white btn-bounce" title="Ajustes de este juego"><i class="fa-solid fa-sliders"></i></button>
+              </div>
+            </div>
+            <h2 class="text-xl font-game text-pink-300 flex items-center gap-2">
+              Clicker Veloz <span id="badge-lock-clicker" class="hidden text-xs bg-red-500/80 border border-red-400 px-2 py-0.5 rounded-full">🔒 PIN</span>
+            </h2>
+            <p class="text-slate-300 text-xs mt-1" data-i18n="desc_clicker">Toca la diana en movimiento lo más rápido que puedas.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs text-pink-200 font-bold" id="diff-clicker-lbl">Dificultad: Normal</span>
+            <button onclick="tryStartGame('clicker')" class="py-2.5 px-5 bg-gradient-to-r from-pink-400 to-rose-500 text-slate-900 rounded-xl font-game text-sm shadow-md btn-bounce">
+              <span data-i18n="btn_play">¡JUGAR!</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- VISTAS DE JUEGOS INDIVIDUALES -->
+      
+      <!-- JUEGO 1: Lluvia de Pan -->
+      <div id="game-bread" class="hidden glass-dark rounded-3xl p-4 md:p-6 text-white shadow-2xl relative overflow-hidden">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="exitMinigame()" class="px-3 py-1 bg-red-500/40 hover:bg-red-500/60 rounded-xl font-bold text-xs flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn_back">Volver</span>
+          </button>
+          <div class="flex gap-4 font-game text-sm md:text-base">
+            <span class="text-amber-300"><span data-i18n="lbl_score">Puntos</span>: <span id="bread-score">0</span></span>
+            <span class="text-pink-400" id="bread-timer-wrapper"><span data-i18n="lbl_time">Tiempo</span>: <span id="bread-timer">30</span>s</span>
+          </div>
+        </div>
+
+        <div id="bread-canvas" class="w-full h-80 bg-slate-900/90 rounded-2xl relative overflow-hidden border border-white/10 cursor-pointer select-none">
+          <div id="bread-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 z-20">
+            <h3 class="text-3xl font-game text-amber-400 mb-2">Lluvia de Pan</h3>
+            <p class="text-slate-300 text-xs md:text-sm mb-4 text-center max-w-xs" id="bread-mode-desc">Toca el pan que cae.</p>
+            <button onclick="runBreadGame()" class="px-6 py-3 bg-amber-400 text-slate-900 font-game text-lg rounded-2xl btn-bounce shadow-lg">
+              <span data-i18n="btn_start">Empezar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 2: Reflejos Flash -->
+      <div id="game-reflex" class="hidden glass-dark rounded-3xl p-4 md:p-6 text-white shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="exitMinigame()" class="px-3 py-1 bg-red-500/40 hover:bg-red-500/60 rounded-xl font-bold text-xs flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn_back">Volver</span>
+          </button>
+          <div class="font-game text-cyan-300 text-sm">
+            Récord: <span id="reflex-best">---</span> ms
+          </div>
+        </div>
+
+        <div id="reflex-box" onclick="handleReflexClick()" class="w-full h-80 bg-slate-800 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 select-none shadow-inner p-4 text-center border border-white/10">
+          <span id="reflex-emoji" class="text-6xl mb-4 floating">⚡</span>
+          <h3 id="reflex-status" class="text-2xl font-game">TOCA PARA EMPEZAR</h3>
+          <p id="reflex-subtext" class="text-xs md:text-sm opacity-80 mt-2">Haz clic para iniciar el test</p>
+          <div id="reflex-countdown" class="hidden text-3xl font-game text-amber-300 mt-2">3</div>
+        </div>
+      </div>
+
+      <!-- JUEGO 3: Memo-Pan -->
+      <div id="game-memory" class="hidden glass-dark rounded-3xl p-4 md:p-6 text-white shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="exitMinigame()" class="px-3 py-1 bg-red-500/40 hover:bg-red-500/60 rounded-xl font-bold text-xs flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn_back">Volver</span>
+          </button>
+          <div class="flex gap-4 font-game text-emerald-300 text-sm">
+            <span><span data-i18n="lbl_pairs">Parejas</span>: <span id="memory-matched">0</span> / 6</span>
+            <span id="memory-timer-wrapper" class="text-pink-400 hidden"><span data-i18n="lbl_time">Tiempo</span>: <span id="memory-timer">25</span>s</span>
+          </div>
+        </div>
+
+        <div id="memory-grid" class="grid grid-cols-4 gap-3 max-w-sm mx-auto h-72"></div>
+      </div>
+
+      <!-- JUEGO 4: Clicker Veloz -->
+      <div id="game-clicker" class="hidden glass-dark rounded-3xl p-4 md:p-6 text-white shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="exitMinigame()" class="px-3 py-1 bg-red-500/40 hover:bg-red-500/60 rounded-xl font-bold text-xs flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn_back">Volver</span>
+          </button>
+          <div class="flex gap-4 font-game text-sm">
+            <span class="text-pink-300">Clicks: <span id="clicker-count">0</span></span>
+            <span class="text-amber-300"><span data-i18n="lbl_time">Tiempo</span>: <span id="clicker-timer">10</span>s</span>
+          </div>
+        </div>
+
+        <div id="clicker-canvas" class="w-full h-80 bg-slate-900/90 rounded-2xl relative overflow-hidden border border-white/10 flex items-center justify-center">
+          <button id="clicker-target" onclick="handleClickerTarget()" class="hidden absolute w-16 h-16 rounded-full bg-pink-500 hover:bg-pink-400 text-white font-game text-2xl flex items-center justify-center shadow-lg btn-bounce">
+            🎯
+          </button>
+          <div id="clicker-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 z-20">
+            <h3 class="text-3xl font-game text-pink-400 mb-2">Clicker Veloz</h3>
+            <p class="text-slate-300 text-xs mb-4" id="clicker-mode-desc">¡Toca la diana rápida!</p>
+            <button onclick="runClickerGame()" class="px-6 py-3 bg-pink-500 text-white font-game text-lg rounded-2xl btn-bounce shadow-lg">
+              <span data-i18n="btn_start">Empezar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: SECCIÓN LISTAS ==================== -->
+    <section id="sec-lists" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl space-y-6">
+        <div class="flex justify-between items-center border-b border-white/10 pb-4">
+          <div>
+            <h2 class="text-2xl font-game text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-list-ul"></i> <span data-i18n="title_lists">Mis Listas de Juegos</span>
+            </h2>
+            <p class="text-slate-300 text-xs" data-i18n="sub_lists">Organiza tus minijuegos favoritos en colecciones personalizadas.</p>
+          </div>
+          <button onclick="promptCreateList()" class="px-4 py-2 bg-amber-400 text-slate-900 rounded-xl font-game text-xs btn-bounce flex items-center gap-1 shadow-md">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_list">Añadir Lista</span>
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-game text-amber-300 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-star text-amber-400"></i> <span data-i18n="list_favs">Destacados ⭐</span>
+          </h3>
+          <div id="list-favs-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="border-t border-white/10 pt-4">
+          <h3 class="text-lg font-game text-purple-300 mb-3" data-i18n="custom_lists">Listas Personalizadas</h3>
+          <div id="user-lists-container" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TIENDA ==================== -->
+    <section id="sec-store" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl space-y-6">
+        <div class="flex justify-between items-center border-b border-white/10 pb-4">
+          <div>
+            <h2 class="text-2xl font-game text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-store"></i> <span data-i18n="title_store">Tienda de Puntos</span>
+            </h2>
+            <p class="text-slate-300 text-xs" data-i18n="sub_store">Canjea tus puntos ganados en los minijuegos por mejoras y cosméticos.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="store-items-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ZONA DE DESCANSO ==================== -->
+    <section id="sec-chill" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl relative overflow-hidden">
+        <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+          <div>
+            <h2 class="text-2xl font-game text-emerald-300 flex items-center gap-2">
+              <i class="fa-solid fa-coffee text-amber-400"></i> <span data-i18n="title_relax">Rincón Acogedor</span>
+            </h2>
+            <p class="text-slate-300 text-xs" data-i18n="sub_relax">Relájate con sonidos ambientales e interactúa con el entorno.</p>
+          </div>
+          <button onclick="toggleAmbientAudio()" id="ambient-btn" class="px-4 py-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 rounded-xl text-xs font-bold flex items-center gap-2 btn-bounce">
+            <i class="fa-solid fa-fire text-orange-400"></i> Fuego & Lluvia
+          </button>
+        </div>
+
+        <div class="relative w-full h-80 rounded-2xl bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 overflow-hidden border border-white/10 flex flex-col justify-between p-6">
+          <canvas id="chill-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+
+          <div class="relative z-10 flex justify-between items-start">
+            <div class="w-20 h-20 bg-slate-800/80 rounded-2xl border-2 border-indigo-400/30 flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
+              <div class="text-3xl text-amber-200 floating">🌙</div>
+              <div class="absolute bottom-1 text-[9px] text-indigo-300 font-bold">Noche Cozi</div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full font-bold">
+                Puntos Relax: <span id="chill-score">0</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex justify-around items-end">
+            <div onclick="interactChill('cat')" class="flex flex-col items-center cursor-pointer group btn-bounce">
+              <span class="text-5xl group-hover:scale-110 transition-transform floating" id="cat-icon">🐱</span>
+              <span class="text-[10px] bg-slate-800/80 text-purple-200 px-2 py-0.5 rounded-full mt-1 border border-purple-400/30" data-i18n="act_cat">Acariciar</span>
+            </div>
+            <div onclick="interactChill('coffee')" class="flex flex-col items-center cursor-pointer group btn-bounce">
+              <span class="text-5xl group-hover:scale-110 transition-transform pulse-glow">☕</span>
+              <span class="text-[10px] bg-slate-800/80 text-amber-200 px-2 py-0.5 rounded-full mt-1 border border-amber-400/30" data-i18n="act_coffee">Tomar Café</span>
+            </div>
+            <div onclick="interactChill('plant')" class="flex flex-col items-center cursor-pointer group btn-bounce">
+              <span class="text-5xl group-hover:scale-110 transition-transform" id="plant-icon">🪴</span>
+              <span class="text-[10px] bg-slate-800/80 text-emerald-200 px-2 py-0.5 rounded-full mt-1 border border-emerald-400/30" data-i18n="act_plant">Regar Planta</span>
+            </div>
+          </div>
+
+          <div id="chill-message" class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-900/90 text-amber-300 px-4 py-1.5 rounded-full text-xs font-bold opacity-0 transition-opacity duration-300 pointer-events-none border border-amber-400/30">
+            ¡El gato ronronea felizmente!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SECCIÓN CUENTA ==================== -->
+    <section id="sec-account" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl max-w-md mx-auto">
+        <div id="account-logged-out" class="space-y-4">
+          <div class="text-center border-b border-white/10 pb-4">
+            <div class="w-16 h-16 bg-purple-600/40 rounded-full flex items-center justify-center text-3xl mx-auto mb-2 border border-purple-400/40">👤</div>
+            <h2 class="text-2xl font-game text-amber-300">Cuenta de Jugador</h2>
+            <p class="text-slate-300 text-xs">Inicia sesión o crea una cuenta para guardar tu progreso.</p>
+          </div>
+
+          <div class="flex rounded-xl bg-slate-900 p-1 border border-white/10">
+            <button onclick="switchAuthMode('login')" id="auth-tab-login" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-900">Iniciar Sesión</button>
+            <button onclick="switchAuthMode('signup')" id="auth-tab-signup" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300">Crear Cuenta</button>
+          </div>
+
+          <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+            <div id="field-username" class="space-y-1">
+              <label class="block text-xs text-slate-300 font-bold">Nombre de usuario</label>
+              <input type="text" id="acc-user-input" required placeholder="Ej. GamerPro" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div id="field-email" class="space-y-1 hidden">
+              <label class="block text-xs text-slate-300 font-bold">Correo Electrónico</label>
+              <input type="email" id="acc-email-input" placeholder="correo@ejemplo.com" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between items-center">
+                <label class="block text-xs text-slate-300 font-bold">Contraseña</label>
+                <button type="button" onclick="openForgotPasswordModal()" class="text-[10px] text-amber-300 hover:underline cursor-pointer">¿Olvidaste tu contraseña?</button>
+              </div>
+              <input type="password" id="acc-pass-input" required placeholder="••••••••" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <button type="submit" id="acc-submit-btn" class="w-full py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 font-game text-xs rounded-xl btn-bounce mt-2 shadow-lg">
+              Entrar
+            </button>
+          </form>
+
+          <div class="border-t border-white/10 pt-3 space-y-2">
+            <p class="text-[11px] text-center text-slate-400 font-bold">O continuar con:</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="loginWithSocialProvider('Google')" class="py-2 bg-slate-800 hover:bg-slate-700 border border-white/10 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold btn-bounce" title="Continuar con Google">
+                <i class="fa-brands fa-google text-red-400"></i> Google
+              </button>
+              <button onclick="loginWithSocialProvider('Facebook')" class="py-2 bg-slate-800 hover:bg-slate-700 border border-white/10 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold btn-bounce" title="Continuar con Facebook">
+                <i class="fa-brands fa-facebook text-blue-400"></i> Facebook
+              </button>
+              <button onclick="loginWithSocialProvider('Apple')" class="py-2 bg-slate-800 hover:bg-slate-700 border border-white/10 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold btn-bounce" title="Continuar con Apple">
+                <i class="fa-brands fa-apple text-slate-200"></i> Apple
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="account-logged-in" class="space-y-4 hidden text-center">
+          <div class="relative inline-block group">
+            <div id="profile-avatar-container" class="w-24 h-24 bg-gradient-to-tr from-amber-400 to-purple-600 rounded-full flex items-center justify-center text-4xl mx-auto shadow-xl border-2 border-white/30 floating overflow-hidden">
+              <span id="profile-avatar-emoji">🎮</span>
+            </div>
+            <button onclick="openAvatarEditorModal()" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-xs shadow-lg border border-white btn-bounce" title="Cambiar / Editar Foto">
+              <i class="fa-solid fa-camera"></i>
+            </button>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-game text-amber-300" id="profile-name">Gamer</h2>
+            <span class="text-[10px] bg-purple-500/30 text-purple-200 border border-purple-400/30 px-3 py-0.5 rounded-full font-mono" id="profile-id">ID: #000000</span>
+          </div>
+
+          <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 text-left space-y-2 text-xs">
+            <div class="flex justify-between border-b border-white/5 pb-1">
+              <span class="text-slate-400">Correo:</span>
+              <span class="font-bold text-slate-200" id="profile-email">---</span>
+            </div>
+            <div class="flex justify-between border-b border-white/5 pb-1">
+              <span class="text-slate-400">Miembro desde:</span>
+              <span class="font-bold text-slate-200" id="profile-date">---</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Estado:</span>
+              <span class="font-bold text-emerald-400">Conectado ✅</span>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="toggleEditProfileSection()" class="flex-1 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/30 text-purple-200 font-game text-xs rounded-xl btn-bounce flex items-center justify-center gap-1">
+              <i class="fa-solid fa-user-pen"></i> Editar Perfil
+            </button>
+            <button onclick="confirmLogoutAccount()" class="flex-1 py-2 bg-red-500/30 hover:bg-red-500/50 border border-red-500/40 text-red-200 font-game text-xs rounded-xl btn-bounce flex items-center justify-center gap-1">
+              <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+            </button>
+          </div>
+
+          <div id="edit-profile-box" class="hidden bg-slate-900 p-4 rounded-2xl border border-white/10 text-left space-y-3 mt-3">
+            <h4 class="font-game text-amber-300 text-xs border-b border-white/10 pb-1">Editar Información & Seguridad</h4>
+            
+            <div class="space-y-1">
+              <label class="block text-[11px] text-slate-300 font-bold">Nuevo Nombre de Usuario</label>
+              <input type="text" id="edit-user-input" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[11px] text-slate-300 font-bold">Nuevo Correo Electrónico</label>
+              <input type="email" id="edit-email-input" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div class="border-t border-white/10 pt-2 space-y-2">
+              <span class="text-[10px] text-amber-200 font-bold block">🔒 Para cambiar la contraseña debes confirmar la actual:</span>
+              <div class="space-y-1">
+                <input type="password" id="edit-curr-pass" placeholder="Contraseña actual" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+              </div>
+              <div class="space-y-1">
+                <input type="password" id="edit-new-pass" placeholder="Nueva contraseña (opcional)" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="toggleEditProfileSection()" class="flex-1 py-1.5 bg-slate-700 text-slate-300 text-xs rounded-xl font-bold">Cancelar</button>
+              <button onclick="saveProfileChanges()" class="flex-1 py-1.5 bg-amber-400 text-slate-900 text-xs rounded-xl font-game btn-bounce">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: AYUDA IA ==================== -->
+    <section id="sec-ai" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+          <div>
+            <h2 class="text-2xl font-game text-cyan-300 flex items-center gap-2">
+              <i class="fa-solid fa-robot"></i> <span data-i18n="title_ai">Asistente IA del Juego</span>
+            </h2>
+            <p class="text-slate-300 text-xs" data-i18n="sub_ai">Pregunta lo que quieras sobre los minijuegos, la tienda o trucos.</p>
+          </div>
+        </div>
+
+        <div id="ai-chat-box" class="w-full h-80 bg-slate-900/80 rounded-2xl p-4 overflow-y-auto space-y-3 border border-white/10 text-xs md:text-sm">
+          <div class="flex gap-3 items-start">
+            <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-slate-900 font-bold shrink-0">🤖</div>
+            <div class="bg-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[80%] text-slate-200">
+              ¡Hola! Soy tu asistente IA de Super Juego Random. ¿En qué te puedo ayudar hoy? Pregúntame sobre trucos, minijuegos o cómo ganar monedas. Puedes usar también el micrófono para dictarme tu pregunta.
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <div class="relative flex-grow">
+            <input type="text" id="ai-input" placeholder="Escribe tu duda aquí..." onkeypress="if(event.key==='Enter') sendAIMessage()" class="w-full bg-slate-800/90 border border-white/10 rounded-xl pl-4 pr-10 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <button onclick="startVoiceRecognition()" id="btn-mic" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 flex items-center justify-center text-xs btn-bounce" title="Dictar por micrófono">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+          </div>
+          <button onclick="sendAIMessage()" class="px-5 py-2.5 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-900 font-game text-xs rounded-xl btn-bounce">
+            Enviar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: AJUSTES ==================== -->
+    <section id="sec-settings" class="hidden space-y-6">
+      <div class="glass-dark rounded-3xl p-6 text-white shadow-2xl space-y-6">
+        <h2 class="text-2xl font-game text-amber-300 border-b border-white/10 pb-3 flex items-center gap-2">
+          <i class="fa-solid fa-sliders"></i> <span data-i18n="title_settings">Ajustes Generales</span>
+        </h2>
+
+        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+          <span class="font-bold text-sm md:text-base flex items-center gap-2">
+            <i class="fa-solid fa-language text-cyan-400"></i> <span data-i18n="lbl_lang">Idioma / Language</span>
+          </span>
+          <button onclick="toggleLanguage()" id="btn-lang" class="px-4 py-1.5 bg-cyan-500 text-slate-900 rounded-full font-bold text-xs btn-bounce">
+            Español 🇲🇽
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm md:text-base flex items-center gap-2">
+              <i class="fa-solid fa-music text-purple-400"></i> <span data-i18n="lbl_bg_music">Música de Fondo</span>
+            </span>
+            <button onclick="toggleMusic()" id="btn-music" class="px-4 py-1.5 bg-emerald-500 rounded-full font-bold text-xs btn-bounce">
+              ACTIVADO
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm md:text-base flex items-center gap-2">
+              <i class="fa-solid fa-volume-high text-pink-400"></i> <span data-i18n="lbl_sfx">Efectos de Sonido</span>
+            </span>
+            <button onclick="toggleSFX()" id="btn-sfx" class="px-4 py-1.5 bg-emerald-500 rounded-full font-bold text-xs btn-bounce">
+              ACTIVADO
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="lbl_volume">Volumen General</label>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5" onchange="updateVolume(this.value)" class="w-full accent-amber-400 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-4 space-y-3">
+          <span class="font-bold text-sm md:text-base flex items-center gap-2">
+            <i class="fa-solid fa-palette text-amber-400"></i> <span data-i18n="lbl_style">Estilo Visual</span>
+          </span>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="changePalette('default')" class="py-2 bg-purple-700 hover:bg-purple-600 rounded-xl font-bold text-xs btn-bounce">Púrpura 🌌</button>
+            <button onclick="changePalette('synthwave')" class="py-2 bg-slate-900 hover:bg-slate-800 border border-purple-500/50 text-pink-400 rounded-xl font-bold text-xs btn-bounce">Synth 🕹️</button>
+            <button onclick="changePalette('sunset')" class="py-2 bg-gradient-to-r from-rose-500 to-amber-500 rounded-xl font-bold text-xs btn-bounce">Atardecer 🌅</button>
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-4 space-y-3">
+          <button onclick="resetSettingsOnly()" class="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs rounded-xl btn-bounce">
+            <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset_settings">Restablecer Ajustes</span>
+          </button>
+          <button onclick="confirmResetScores()" class="w-full py-2.5 bg-red-600/40 hover:bg-red-600/60 border border-red-500/40 text-red-200 font-bold text-xs rounded-xl btn-bounce">
+            <i class="fa-solid fa-trash"></i> <span data-i18n="btn_reset_scores">Eliminar Puntajes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL AJUSTES DE JUEGO INDIVIDUAL -->
+  <div id="game-settings-modal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-dark max-w-md w-full p-6 rounded-3xl text-white shadow-2xl border border-white/20 space-y-4">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 id="gsm-title" class="text-xl font-game text-amber-300">Ajustes del Juego</h3>
+        <button onclick="closeGameSettingsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div id="gsm-diff-container" class="space-y-2">
+        <label class="block text-xs font-bold text-slate-300" data-i18n="lbl_difficulty">Dificultad del juego:</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setGameDifficulty('easy')" id="diff-btn-easy" class="py-2 bg-slate-800 text-white rounded-xl font-bold text-xs border border-white/10">Fácil</button>
+          <button onclick="setGameDifficulty('normal')" id="diff-btn-normal" class="py-2 bg-amber-400 text-slate-900 rounded-xl font-bold text-xs border border-amber-300 shadow">Normal</button>
+          <button onclick="setGameDifficulty('hard')" id="diff-btn-hard" class="py-2 bg-slate-800 text-white rounded-xl font-bold text-xs border border-white/10">Difícil</button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center border-t border-white/10 pt-3">
+        <span class="text-xs font-bold text-slate-300" data-i18n="lbl_lock_game">Bloquear con PIN:</span>
+        <button onclick="toggleLockCurrentGameWithPIN()" id="gsm-lock-btn" class="px-3 py-1 bg-emerald-500/30 text-emerald-300 rounded-lg text-xs font-bold">
+          Sin PIN
+        </button>
+      </div>
+
+      <div class="border-t border-white/10 pt-3 space-y-1">
+        <label class="block text-xs font-bold text-slate-300" data-i18n="lbl_add_to_list">Añadir a lista:</label>
+        <select id="gsm-list-select" onchange="assignGameToList(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECUPERACIÓN DE CONTRASEÑA -->
+  <div id="forgot-pass-modal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 hidden">
+    <div class="glass-dark max-w-md w-full p-6 rounded-3xl text-white shadow-2xl border border-white/20 space-y-4">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-game text-amber-300 flex items-center gap-2">
+          <i class="fa-solid fa-key"></i> Recuperar Contraseña
+        </h3>
+        <button onclick="closeForgotPasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <p class="text-xs text-slate-300">Selecciona la opción con la que deseas restablecer tu acceso:</p>
+
+      <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-white/10">
+        <button onclick="switchRecoverMethod('sms')" id="rec-tab-sms" class="py-1.5 text-[10px] font-bold rounded-lg bg-amber-400 text-slate-900">📱 SMS</button>
+        <button onclick="switchRecoverMethod('email')" id="rec-tab-email" class="py-1.5 text-[10px] font-bold rounded-lg text-slate-300">📧 Email</button>
+        <button onclick="switchRecoverMethod('oldpass')" id="rec-tab-oldpass" class="py-1.5 text-[10px] font-bold rounded-lg text-slate-300">🗝️ Clave Antigua</button>
+      </div>
+
+      <div id="rec-sec-sms" class="space-y-3">
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Número de Teléfono Móvil</label>
+          <input type="tel" id="rec-phone-input" placeholder="+123 456 7890" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div class="p-2.5 bg-amber-500/10 border border-amber-400/30 rounded-xl flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xs mt-0.5"></i>
+          <p class="text-[10px] text-amber-200">
+            <strong>Aviso de facturación:</strong> Se pueden aplicar tarifas estándar de SMS y mensajes de texto según tu operador telefónico local.
+          </p>
+        </div>
+        <button onclick="handleSendSMSCode()" class="w-full py-2.5 bg-amber-400 text-slate-900 font-game text-xs rounded-xl btn-bounce">
+          Enviar Código por SMS
+        </button>
+      </div>
+
+      <div id="rec-sec-email" class="space-y-3 hidden">
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Correo Electrónico Registrado</label>
+          <input type="email" id="rec-email-input" placeholder="correo@ejemplo.com" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <p class="text-[10px] text-slate-400">Te enviaremos un enlace seguro para crear tu nueva contraseña directamente a tu bandeja de entrada.</p>
+        <button onclick="handleSendEmailReset()" class="w-full py-2.5 bg-cyan-400 text-slate-900 font-game text-xs rounded-xl btn-bounce">
+          Enviar Enlace de Verificación
+        </button>
+      </div>
+
+      <!-- Nuevo panel de validación de código recibido -->
+      <div id="rec-sec-verify" class="space-y-3 hidden">
+        <div class="p-3 bg-emerald-500/20 border border-emerald-400/40 rounded-xl text-center">
+          <span class="text-xs font-bold text-emerald-300 block mb-1">¡Código enviado con éxito!</span>
+          <span class="text-[11px] text-slate-200">Ingresa el código de 6 dígitos generado arriba para restablecer tu contraseña:</span>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Código de Verificación (6 dígitos)</label>
+          <input type="text" id="rec-code-input" maxlength="6" placeholder="123456" class="w-full text-center tracking-widest text-lg font-mono bg-slate-900 border border-emerald-400/50 rounded-xl px-3 py-2 text-emerald-300 focus:outline-none">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Nueva Contraseña</label>
+          <input type="password" id="rec-code-new-pass" placeholder="••••••••" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+        </div>
+        <button onclick="handleVerifyCodeAndReset()" class="w-full py-2.5 bg-emerald-400 text-slate-900 font-game text-xs rounded-xl btn-bounce">
+          Confirmar y Cambiar Contraseña
+        </button>
+      </div>
+
+      <div id="rec-sec-oldpass" class="space-y-3 hidden">
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Nombre de usuario o Email</label>
+          <input type="text" id="rec-user-old" placeholder="Ej. GamerPro" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Una contraseña que hayas usado antes</label>
+          <input type="password" id="rec-old-pass-input" placeholder="••••••••" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-300 font-bold">Nueva Contraseña</label>
+          <input type="password" id="rec-new-pass-input" placeholder="••••••••" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <button onclick="handleResetWithOldPassword()" class="w-full py-2.5 bg-emerald-400 text-slate-900 font-game text-xs rounded-xl btn-bounce">
+          Validar & Cambiar Contraseña
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       ESTADO GLOBAL & LOCAL STORAGE
+       ========================================== */
+    let globalCoins = parseInt(localStorage.getItem('rg_coins')) || 0;
+    let currentLang = localStorage.getItem('rg_lang') || 'es';
+    let musicMuted = localStorage.getItem('rg_musicMute') === 'true';
+    let sfxMuted = localStorage.getItem('rg_sfxMute') === 'true';
+    let globalVolume = parseFloat(localStorage.getItem('rg_volume')) || 0.5;
+
+    let userAccount = JSON.parse(localStorage.getItem('rg_userAccount')) || null;
+    let userLists = JSON.parse(localStorage.getItem('rg_userLists')) || [
+      { name: 'Favoritos Rápidos', locked: false, pin: '' }
+    ];
+
+    let gameData = JSON.parse(localStorage.getItem('rg_gameData')) || {
+      bread: { difficulty: 'normal', locked: false, pin: '', fav: false, list: '' },
+      reflex: { difficulty: 'normal', locked: false, pin: '', fav: false, list: '' },
+      memory: { difficulty: 'normal', locked: false, pin: '', fav: false, list: '' },
+      clicker: { difficulty: 'normal', locked: false, pin: '', fav: false, list: '' }
+    };
+
+    let storePurchases = JSON.parse(localStorage.getItem('rg_store')) || [];
+
+    document.getElementById('global-coins').innerText = globalCoins;
+
+    /* ==========================================
+       AUDIO SYNTHESIZER (WEB AUDIO API)
+       ========================================== */
+    let audioCtx = null;
+    let bgMusicInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSFX(type) {
+      if (sfxMuted || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(globalVolume * 0.3, now);
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'coin') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(1318.51, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'bomb') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(40, now + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'purr') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(80, now);
+          gain.gain.setValueAtTime(globalVolume * 0.15, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+      } catch (e) {}
+    }
+
+    function addCoins(pts) {
+      globalCoins += pts;
+      localStorage.setItem('rg_coins', globalCoins);
+      document.getElementById('global-coins').innerText = globalCoins;
+    }
+
+    /* ==========================================
+       ACTUALIZACIÓN DE INTERFAZ & TARJETAS
+       ========================================== */
+    function updateGameCardsUI() {
+      ['bread', 'reflex', 'memory', 'clicker'].forEach(gameId => {
+        const data = gameData[gameId];
+        const lockBadge = document.getElementById(`badge-lock-${gameId}`);
+        const favBtn = document.getElementById(`fav-${gameId}`);
+        const diffLbl = document.getElementById(`diff-${gameId}-lbl`);
+
+        if (lockBadge) lockBadge.classList.toggle('hidden', !data.locked);
+        if (favBtn) favBtn.className = `text-xl ${data.fav ? 'text-amber-400' : 'text-slate-500'} hover:text-amber-400 btn-bounce`;
+        if (diffLbl) {
+          const names = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
+          diffLbl.innerText = `Dificultad: ${names[data.difficulty] || 'Normal'}`;
+        }
+      });
+    }
+
+    function toggleFavorite(gameId) {
+      playSFX('coin');
+      gameData[gameId].fav = !gameData[gameId].fav;
+      localStorage.setItem('rg_gameData', JSON.stringify(gameData));
+      updateGameCardsUI();
+      renderListsTab();
+    }
+
+    function tryStartGame(gameId) {
+      initAudio();
+      const data = gameData[gameId];
+      if (data.locked && data.pin) {
+        promptPINModal("Juego Bloqueado 🔒", "Introduce el PIN para desbloquear este juego:", data.pin, () => {
+          openMinigameScreen(gameId);
+        });
+      } else {
+        openMinigameScreen(gameId);
+      }
+    }
+
+    function openMinigameScreen(gameId) {
+      document.getElementById('minigame-menu').classList.add('hidden');
+      ['bread', 'reflex', 'memory', 'clicker'].forEach(id => {
+        const screen = document.getElementById(`game-${id}`);
+        if (screen) screen.classList.add('hidden');
+      });
+
+      const activeScreen = document.getElementById(`game-${gameId}`);
+      if (activeScreen) activeScreen.classList.remove('hidden');
+
+      if (gameId === 'memory') setupMemoryGame();
+      if (gameId === 'clicker') setupClickerGame();
+      if (gameId === 'reflex') setupReflexGame();
+    }
+
+    function exitMinigame() {
+      playSFX('pop');
+      ['bread', 'reflex', 'memory', 'clicker'].forEach(id => {
+        const screen = document.getElementById(`game-${id}`);
+        if (screen) screen.classList.add('hidden');
+      });
+      document.getElementById('minigame-menu').classList.remove('hidden');
+      
+      // Detener intervalos
+      if (typeof breadTimerInterval !== 'undefined') clearInterval(breadTimerInterval);
+      if (typeof breadItemInterval !== 'undefined') clearInterval(breadItemInterval);
+      if (typeof clickerTimerInterval !== 'undefined') clearInterval(clickerTimerInterval);
+      if (typeof memoryTimerInterval !== 'undefined') clearInterval(memoryTimerInterval);
+    }
+
+    /* ==========================================
+       JUEGO 2: REFLEJOS FLASH
+       ========================================== */
+    let reflexState = 'idle'; // idle, waiting, ready
+    let reflexStartTime = 0;
+    let reflexTimeout = null;
+
+    function setupReflexGame() {
+      reflexState = 'idle';
+      const box = document.getElementById('reflex-box');
+      box.className = "w-full h-80 bg-slate-800 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 select-none shadow-inner p-4 text-center border border-white/10";
+      document.getElementById('reflex-emoji').innerText = '⚡';
+      document.getElementById('reflex-status').innerText = 'TOCA PARA EMPEZAR';
+      document.getElementById('reflex-subtext').innerText = 'Haz clic para iniciar el test';
+    }
+
+    function handleReflexClick() {
+      initAudio();
+      const box = document.getElementById('reflex-box');
+      const diff = gameData.reflex.difficulty;
+
+      if (reflexState === 'idle') {
+        reflexState = 'waiting';
+        playSFX('pop');
+        box.className = "w-full h-80 bg-red-600 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 select-none shadow-inner p-4 text-center border border-white/10";
+        document.getElementById('reflex-emoji').innerText = '⏳';
+        document.getElementById('reflex-status').innerText = 'ESPERA AL VERDE...';
+
+        const delay = Math.random() * 3000 + 1500;
+
+        if (diff === 'easy') {
+          setTimeout(() => {
+            if (reflexState === 'waiting') {
+              box.className = "w-full h-80 bg-orange-500 rounded-2xl flex flex-col items-center justify-center cursor-pointer select-none border border-white/10";
+              document.getElementById('reflex-status').innerText = '¡ATENTO!';
+            }
+          }, delay - 800);
+        }
+
+        reflexTimeout = setTimeout(() => {
+          if (reflexState !== 'waiting') return;
+          reflexState = 'ready';
+          reflexStartTime = Date.now();
+          box.className = "w-full h-80 bg-emerald-500 rounded-2xl flex flex-col items-center justify-center cursor-pointer select-none border border-white/10";
+          document.getElementById('reflex-emoji').innerText = '🟢';
+          document.getElementById('reflex-status').innerText = '¡TOCA AHORA!';
+        }, delay);
+
+      } else if (reflexState === 'waiting') {
+        clearTimeout(reflexTimeout);
+        reflexState = 'idle';
+        playSFX('bomb');
+        box.className = "w-full h-80 bg-slate-800 rounded-2xl flex flex-col items-center justify-center cursor-pointer border border-white/10";
+        document.getElementById('reflex-emoji').innerText = '❌';
+        document.getElementById('reflex-status').innerText = '¡FALSO INICIO!';
+        document.getElementById('reflex-subtext').innerText = 'Tocaste demasiado pronto. Toca para reintentar.';
+
+      } else if (reflexState === 'ready') {
+        const ms = Date.now() - reflexStartTime;
+        reflexState = 'idle';
+        playSFX('coin');
+        addCoins(Math.max(5, 50 - Math.floor(ms / 10)));
+
+        const best = parseInt(localStorage.getItem('rg_reflex_best')) || 9999;
+        if (ms < best) {
+          localStorage.setItem('rg_reflex_best', ms);
+          document.getElementById('reflex-best').innerText = ms;
+        }
+
+        box.className = "w-full h-80 bg-cyan-600 rounded-2xl flex flex-col items-center justify-center cursor-pointer border border-white/10";
+        document.getElementById('reflex-emoji').innerText = '🏆';
+        document.getElementById('reflex-status').innerText = `${ms} ms`;
+        document.getElementById('reflex-subtext').innerText = '¡Excelente tiempo! Toca para intentar de nuevo.';
+      }
+    }
+
+    /* ==========================================
+       JUEGO 3: MEMO-PAN
+       ========================================== */
+    let memoryCards = [];
+    let memoryFlipped = [];
+    let memoryMatchedPairs = 0;
+    let memoryTimerInterval = null;
+
+    function setupMemoryGame() {
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = '';
+      memoryMatchedPairs = 0;
+      memoryFlipped = [];
+      document.getElementById('memory-matched').innerText = 0;
+
+      const items = ['🍞', '🥐', '🥯', '🍰', '🍪', '🍩'];
+      memoryCards = [...items, ...items].sort(() => Math.random() - 0.5);
+
+      const diff = gameData.memory.difficulty;
+      const timerWrapper = document.getElementById('memory-timer-wrapper');
+      
+      if (diff === 'hard') {
+        timerWrapper.classList.remove('hidden');
+        let timeLeft = 25;
+        document.getElementById('memory-timer').innerText = timeLeft;
+        if (memoryTimerInterval) clearInterval(memoryTimerInterval);
+        memoryTimerInterval = setInterval(() => {
+          timeLeft--;
+          document.getElementById('memory-timer').innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(memoryTimerInterval);
+            alert("¡Tiempo agotado en Memo-Pan!");
+            setupMemoryGame();
+          }
+        }, 1000);
+      } else {
+        timerWrapper.classList.add('hidden');
+      }
+
+      memoryCards.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.dataset.index = idx;
+        btn.dataset.item = item;
+        btn.className = "w-full h-full bg-slate-800 border-2 border-emerald-400/30 rounded-2xl text-2xl flex items-center justify-center btn-bounce shadow-md font-game text-transparent transition-all";
+        btn.innerText = item;
+        btn.onclick = () => flipMemoryCard(btn);
+        grid.appendChild(btn);
+      });
+
+      if (diff === 'easy') {
+        document.querySelectorAll('#memory-grid button').forEach(b => {
+          b.classList.remove('text-transparent');
+          b.classList.add('bg-emerald-500/30');
+        });
+        setTimeout(() => {
+          document.querySelectorAll('#memory-grid button').forEach(b => {
+            if (!b.classList.contains('matched')) {
+              b.classList.add('text-transparent');
+              b.classList.remove('bg-emerald-500/30');
+            }
+          });
+        }, 3000);
+      }
+    }
+
+    function flipMemoryCard(btn) {
+      if (memoryFlipped.length >= 2 || btn.classList.contains('matched') || memoryFlipped.includes(btn)) return;
+
+      playSFX('pop');
+      btn.classList.remove('text-transparent');
+      btn.classList.add('bg-emerald-500/30');
+      memoryFlipped.push(btn);
+
+      if (memoryFlipped.length === 2) {
+        const [c1, c2] = memoryFlipped;
+        if (c1.dataset.item === c2.dataset.item) {
+          playSFX('coin');
+          c1.classList.add('matched', 'border-emerald-400');
+          c2.classList.add('matched', 'border-emerald-400');
+          memoryMatchedPairs++;
+          document.getElementById('memory-matched').innerText = memoryMatchedPairs;
+          memoryFlipped = [];
+          addCoins(10);
+
+          if (memoryMatchedPairs === 6) {
+            if (memoryTimerInterval) clearInterval(memoryTimerInterval);
+            setTimeout(() => {
+              alert("¡Felicidades! Has completado Memo-Pan 🧠");
+              addCoins(30);
+            }, 300);
+          }
+        } else {
+          setTimeout(() => {
+            playSFX('bomb');
+            c1.classList.add('text-transparent');
+            c2.classList.add('text-transparent');
+            c1.classList.remove('bg-emerald-500/30');
+            c2.classList.remove('bg-emerald-500/30');
+            memoryFlipped = [];
+          }, 800);
+        }
+      }
+    }
+
+    /* ==========================================
+       JUEGO 4: CLICKER VELOZ
+       ========================================== */
+    let clickerCount = 0;
+    let clickerTimeLeft = 10;
+    let clickerTimerInterval = null;
+
+    function setupClickerGame() {
+      document.getElementById('clicker-start-overlay').classList.remove('hidden');
+      document.getElementById('clicker-target').classList.add('hidden');
+      clickerCount = 0;
+      document.getElementById('clicker-count').innerText = 0;
+    }
+
+    function runClickerGame() {
+      initAudio();
+      playSFX('coin');
+      clickerCount = 0;
+      document.getElementById('clicker-count').innerText = 0;
+      document.getElementById('clicker-start-overlay').classList.add('hidden');
+
+      const target = document.getElementById('clicker-target');
+      target.classList.remove('hidden');
+
+      const diff = gameData.clicker.difficulty;
+      clickerTimeLeft = diff === 'easy' ? 15 : (diff === 'hard' ? 5 : 10);
+      document.getElementById('clicker-timer').innerText = clickerTimeLeft;
+
+      moveClickerTarget();
+
+      if (clickerTimerInterval) clearInterval(clickerTimerInterval);
+      clickerTimerInterval = setInterval(() => {
+        clickerTimeLeft--;
+        document.getElementById('clicker-timer').innerText = clickerTimeLeft;
+        if (clickerTimeLeft <= 0) {
+          clearInterval(clickerTimerInterval);
+          target.classList.add('hidden');
+          playSFX('coin');
+          addCoins(clickerCount * 2);
+
+          const overlay = document.getElementById('clicker-start-overlay');
+          overlay.querySelector('h3').innerText = "¡Tiempo Finalizado!";
+          overlay.querySelector('p').innerText = `Hiciste ${clickerCount} clicks`;
+          overlay.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function handleClickerTarget() {
+      playSFX('pop');
+      clickerCount++;
+      document.getElementById('clicker-count').innerText = clickerCount;
+      moveClickerTarget();
+    }
+
+    function moveClickerTarget() {
+      const target = document.getElementById('clicker-target');
+      const canvas = document.getElementById('clicker-canvas');
+      const diff = gameData.clicker.difficulty;
+
+      if (diff === 'easy') {
+        target.style.left = 'calc(50% - 32px)';
+        target.style.top = 'calc(50% - 32px)';
+      } else {
+        const maxX = canvas.clientWidth - 70;
+        const maxY = canvas.clientHeight - 70;
+        target.style.left = `${Math.max(10, Math.random() * maxX)}px`;
+        target.style.top = `${Math.max(10, Math.random() * maxY)}px`;
+      }
+    }
+
+    /* ==========================================
+       GESTIÓN DE LISTAS & DESTACADOS
+       ========================================== */
+    function renderListsTab() {
+      const favsContainer = document.getElementById('list-favs-container');
+      favsContainer.innerHTML = '';
+
+      const favGames = Object.keys(gameData).filter(k => gameData[k].fav);
+      if (favGames.length === 0) {
+        favsContainer.innerHTML = `<p class="text-xs text-slate-400 col-span-2">No has añadido minijuegos a Destacados ⭐ todavía.</p>`;
+      } else {
+        favGames.forEach(k => {
+          const names = { bread: 'Lluvia de Pan 🍞', reflex: 'Reflejos Flash ⚡', memory: 'Memo-Pan 🧠', clicker: 'Clicker Veloz 🎯' };
+          favsContainer.innerHTML += `
+            <div class="bg-slate-900/80 p-3 rounded-2xl border border-amber-400/30 flex justify-between items-center">
+              <span class="font-bold text-sm text-amber-200">${names[k]}</span>
+              <button onclick="tryStartGame('${k}')" class="px-3 py-1 bg-amber-400 text-slate-900 rounded-xl font-game text-xs btn-bounce">Jugar</button>
+            </div>
+          `;
+        });
+      }
+
+      const listsContainer = document.getElementById('user-lists-container');
+      listsContainer.innerHTML = '';
+
+      userLists.forEach((l, idx) => {
+        listsContainer.innerHTML += `
+          <div class="bg-slate-900/80 p-4 rounded-2xl border border-white/10 space-y-3">
+            <div class="flex justify-between items-center">
+              <h4 class="font-game text-purple-300 text-base flex items-center gap-2">
+                📂 ${l.name} ${l.locked ? '🔒' : ''}
+              </h4>
+              <button onclick="toggleLockList(${idx})" class="text-xs text-slate-400 hover:text-amber-300">
+                ${l.locked ? 'Desbloquear' : 'Bloquear PIN'}
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openCustomList(${idx})" class="px-4 py-1.5 bg-purple-600 text-white rounded-xl text-xs font-bold btn-bounce">Abrir Lista</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function promptCreateList() {
+      const name = prompt("Nombre de la nueva lista:");
+      if (name && name.trim()) {
+        userLists.push({ name: name.trim(), locked: false, pin: '' });
+        localStorage.setItem('rg_userLists', JSON.stringify(userLists));
+        renderListsTab();
+        playSFX('coin');
+      }
+    }
+
+    function toggleLockList(idx) {
+      const l = userLists[idx];
+      if (l.locked) {
+        l.locked = false;
+        l.pin = '';
+      } else {
+        const pin = prompt("Crea un PIN para esta lista:");
+        if (pin && pin.trim()) {
+          l.locked = true;
+          l.pin = pin.trim();
+        }
+      }
+      localStorage.setItem('rg_userLists', JSON.stringify(userLists));
+      renderListsTab();
+    }
+
+    function openCustomList(idx) {
+      const l = userLists[idx];
+      if (l.locked && l.pin) {
+        promptPINModal("Lista Protegida 🔒", "Introduce la contraseña:", l.pin, () => {
+          alert(`Lista "${l.name}" cargada.`);
+        });
+      } else {
+        alert(`Lista "${l.name}" cargada.`);
+      }
+    }
+
+    /* ==========================================
+       GESTIÓN DE LA TIENDA
+       ========================================== */
+    const storeItems = [
+      { id: 'gold_bg', name: 'Fondo Dorado ✨', cost: 100, desc: 'Cambia el tema a dorado brillante.' },
+      { id: 'cat_hat', name: 'Sombrero de Gato 🎩', cost: 150, desc: 'Decora al gato en la Zona Chill.' },
+      { id: 'double_pts', name: 'Multiplicador x2 🚀', cost: 300, desc: 'Gana el doble de monedas en minijuegos.' }
+    ];
+
+    function renderStoreTab() {
+      const grid = document.getElementById('store-items-grid');
+      grid.innerHTML = '';
+
+      storeItems.forEach(item => {
+        const bought = storePurchases.includes(item.id);
+        grid.innerHTML += `
+          <div class="glass-dark p-4 rounded-2xl border border-white/10 flex flex-col justify-between">
+            <div>
+              <h3 class="font-game text-amber-300 text-lg mb-1">${item.name}</h3>
+              <p class="text-xs text-slate-300 mb-3">${item.desc}</p>
+            </div>
+            <div class="flex justify-between items-center border-t border-white/10 pt-3">
+              <span class="font-bold text-amber-200 text-xs">${item.cost} pts</span>
+              ${bought ? 
+                `<span class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">Comprado ✅</span>` :
+                `<button onclick="buyStoreItem('${item.id}', ${item.cost})" class="px-4 py-1.5 bg-amber-400 text-slate-900 rounded-xl font-game text-xs btn-bounce">Comprar</button>`
+              }
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function buyStoreItem(id, cost) {
+      if (globalCoins >= cost) {
+        globalCoins -= cost;
+        localStorage.setItem('rg_coins', globalCoins);
+        document.getElementById('global-coins').innerText = globalCoins;
+
+        storePurchases.push(id);
+        localStorage.setItem('rg_store', JSON.stringify(storePurchases));
+
+        playSFX('coin');
+        renderStoreTab();
+        alert("¡Compra realizada con éxito!");
+      } else {
+        playSFX('bomb');
+        alert("No tienes suficientes puntos.");
+      }
+    }
+
+    /* ==========================================
+       ZONA CHILL (CANVAS RELAJANTE)
+       ========================================== */
+    let chillScore = 0;
+    function initChillCanvas() {
+      const canvas = document.getElementById('chill-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const particles = Array.from({ length: 25 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 1,
+        dy: Math.random() * 0.5 + 0.2
+      }));
+
+      function anim() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y -= p.dy;
+          if (p.y < 0) p.y = canvas.height;
+        });
+
+        if (!document.getElementById('sec-chill').classList.contains('hidden')) {
+          requestAnimationFrame(anim);
+        }
+      }
+      anim();
+    }
+
+    function interactChill(type) {
+      initAudio();
+      const msg = document.getElementById('chill-message');
+      chillScore += 5;
+      document.getElementById('chill-score').innerText = chillScore;
+
+      if (type === 'cat') {
+        playSFX('purr');
+        msg.innerText = "¡El gato ronronea muy feliz! 🐱";
+      } else if (type === 'coffee') {
+        playSFX('pop');
+        msg.innerText = "¡Un sorbo caliente y reconfortante! ☕";
+      } else if (type === 'plant') {
+        playSFX('pop');
+        msg.innerText = "¡La planta crece sana! 🪴";
+      }
+
+      msg.classList.remove('opacity-0');
+      setTimeout(() => msg.classList.add('opacity-0'), 2000);
+    }
+
+    /* ==========================================
+       AJUSTES GENERALES & RESET DE DATOS
+       ========================================== */
+    function toggleMusic() {
+      musicMuted = !musicMuted;
+      localStorage.setItem('rg_musicMute', musicMuted);
+      document.getElementById('btn-music').innerText = musicMuted ? 'DESACTIVADO' : 'ACTIVADO';
+      document.getElementById('btn-music').className = musicMuted ? 
+        'px-4 py-1.5 bg-red-500 rounded-full font-bold text-xs btn-bounce' : 
+        'px-4 py-1.5 bg-emerald-500 rounded-full font-bold text-xs btn-bounce';
+      if (musicMuted) stopBgMusic(); else startBgMusic();
+    }
+
+    function toggleSFX() {
+      sfxMuted = !sfxMuted;
+      localStorage.setItem('rg_sfxMute', sfxMuted);
+      document.getElementById('btn-sfx').innerText = sfxMuted ? 'DESACTIVADO' : 'ACTIVADO';
+      document.getElementById('btn-sfx').className = sfxMuted ? 
+        'px-4 py-1.5 bg-red-500 rounded-full font-bold text-xs btn-bounce' : 
+        'px-4 py-1.5 bg-emerald-500 rounded-full font-bold text-xs btn-bounce';
+    }
+
+    function updateVolume(val) {
+      globalVolume = parseFloat(val);
+      localStorage.setItem('rg_volume', globalVolume);
+    }
+
+    function changePalette(palette) {
+      const body = document.getElementById('main-body');
+      if (palette === 'synthwave') {
+        body.className = "bg-gradient-to-br from-slate-950 via-purple-950 to-pink-950 min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+      } else if (palette === 'sunset') {
+        body.className = "bg-gradient-to-br from-amber-700 via-rose-700 to-purple-900 min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+      } else {
+        body.className = "bg-gradient-to-br from-purple-800 via-pink-700 to-amber-600 min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+      }
+    }
+
+    function resetSettingsOnly() {
+      musicMuted = false;
+      sfxMuted = false;
+      globalVolume = 0.5;
+      currentLang = 'es';
+      localStorage.setItem('rg_musicMute', false);
+      localStorage.setItem('rg_sfxMute', false);
+      localStorage.setItem('rg_volume', 0.5);
+      localStorage.setItem('rg_lang', 'es');
+
+      document.getElementById('btn-music').innerText = 'ACTIVADO';
+      document.getElementById('btn-sfx').innerText = 'ACTIVADO';
+      document.getElementById('volume-slider').value = 0.5;
+      applyLanguage();
+      alert("Ajustes restablecidos.");
+    }
+
+    function confirmResetScores() {
+      showModal(
+        "¿Eliminar Puntajes?",
+        "¿Estás seguro de que deseas borrar tus puntos acumulados?",
+        '⚠️',
+        () => {
+          globalCoins = 0;
+          localStorage.setItem('rg_coins', 0);
+          document.getElementById('global-coins').innerText = 0;
+          playSFX('bomb');
+          alert("Puntajes eliminados.");
+        }
+      );
+    }
+
+    /* ==========================================
+       RECUPERACIÓN DE CONTRASEÑA MÚLTIPLE
+       ========================================== */
+    let generatedVerificationCode = null;
+
+    function switchRecoverMethod(method) {
+      playSFX('pop');
+      ['sms', 'email', 'oldpass', 'verify'].forEach(m => {
+        const el = document.getElementById(`rec-sec-${m}`);
+        if (el) el.classList.add('hidden');
+        const tab = document.getElementById(`rec-tab-${m}`);
+        if (tab) tab.className = "py-1.5 text-[10px] font-bold rounded-lg text-slate-300";
+      });
+
+      const activeEl = document.getElementById(`rec-sec-${method}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+      const activeTab = document.getElementById(`rec-tab-${method}`);
+      if (activeTab) activeTab.className = "py-1.5 text-[10px] font-bold rounded-lg bg-amber-400 text-slate-900";
+    }
+
+    function handleSendSMSCode() {
+      const phone = document.getElementById('rec-phone-input').value.trim();
+      if (!phone) {
+        alert("Introduce un número de teléfono válido.");
+        return;
+      }
+      playSFX('coin');
+      generatedVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      alert(`[SMS SIMULADO AL ${phone}]:\n\nTu código de verificación de Super Juego Random es: ${generatedVerificationCode}\n\n(Aviso: Se pueden aplicar tarifas según tu operador).`);
+      
+      switchRecoverMethod('verify');
+    }
+
+    function handleSendEmailReset() {
+      const email = document.getElementById('rec-email-input').value.trim();
+      if (!email) {
+        alert("Introduce un correo electrónico válido.");
+        return;
+      }
+      playSFX('coin');
+      generatedVerificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      alert(`[EMAIL SIMULADO A ${email}]:\n\nEstimado usuario, tu código de recuperación es: ${generatedVerificationCode}`);
+      
+      switchRecoverMethod('verify');
+    }
+
+    function handleVerifyCodeAndReset() {
+      const code = document.getElementById('rec-code-input').value.trim();
+      const newPass = document.getElementById('rec-code-new-pass').value;
+
+      if (!code || !newPass) {
+        alert("Introduce el código de 6 dígitos y tu nueva contraseña.");
+        return;
+      }
+
+      if (code === generatedVerificationCode) {
+        if (userAccount) {
+          userAccount.password = newPass;
+          localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+        } else {
+          userAccount = {
+            username: "JugadorRecuperado",
+            email: "recuperado@gamer.com",
+            password: newPass,
+            id: '#' + Math.floor(100000 + Math.random() * 900000),
+            avatar: '🎮',
+            date: new Date().toLocaleDateString()
+          };
+          localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+        }
+        playSFX('coin');
+        alert("¡Código verificado con éxito! Tu contraseña se ha actualizado.");
+        closeForgotPasswordModal();
+        updateAccountUI();
+      } else {
+        playSFX('bomb');
+        alert("Código de verificación incorrecto.");
+      }
+    }
+
+    function handleResetWithOldPassword() {
+      const user = document.getElementById('rec-user-old').value.trim();
+      const oldPass = document.getElementById('rec-old-pass-input').value;
+      const newPass = document.getElementById('rec-new-pass-input').value;
+
+      if (!user || !oldPass || !newPass) {
+        alert("Por favor completa todos los campos.");
+        return;
+      }
+
+      if (userAccount && userAccount.username === user && userAccount.password === oldPass) {
+        userAccount.password = newPass;
+        localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+        playSFX('coin');
+        alert("¡Contraseña actualizada con éxito! Ya puedes iniciar sesión con tu nueva contraseña.");
+        closeForgotPasswordModal();
+      } else {
+        playSFX('bomb');
+        alert("El usuario o la contraseña antigua no coinciden.");
+      }
+    }
+
+    /* ==========================================
+       MODAL DE AJUSTES INDIVIDUAL DE JUEGO
+       ========================================== */
+    let currentSettingsGameId = null;
+
+    function openGameSettingsModal(gameId) {
+      currentSettingsGameId = gameId;
+      const data = gameData[gameId];
+      document.getElementById('game-settings-modal').classList.remove('hidden');
+
+      setGameDifficulty(data.difficulty, false);
+
+      const lockBtn = document.getElementById('gsm-lock-btn');
+      if (data.locked) {
+        lockBtn.innerText = `🔒 Con PIN (${data.pin})`;
+        lockBtn.className = "px-3 py-1 bg-red-500/30 text-red-300 rounded-lg text-xs font-bold";
+      } else {
+        lockBtn.innerText = "Sin PIN";
+        lockBtn.className = "px-3 py-1 bg-emerald-500/30 text-emerald-300 rounded-lg text-xs font-bold";
+      }
+
+      const select = document.getElementById('gsm-list-select');
+      select.innerHTML = `<option value="">Sin Lista</option>`;
+      userLists.forEach((l, idx) => {
+        select.innerHTML += `<option value="${idx}" ${data.list == idx ? 'selected' : ''}>${l.name}</option>`;
+      });
+    }
+
+    function closeGameSettingsModal() {
+      document.getElementById('game-settings-modal').classList.add('hidden');
+    }
+
+    function setGameDifficulty(diff, save = true) {
+      if (save && currentSettingsGameId) {
+        gameData[currentSettingsGameId].difficulty = diff;
+        localStorage.setItem('rg_gameData', JSON.stringify(gameData));
+        updateGameCardsUI();
+      }
+
+      ['easy', 'normal', 'hard'].forEach(d => {
+        const btn = document.getElementById(`diff-btn-${d}`);
+        if (d === diff) {
+          btn.className = "py-2 bg-amber-400 text-slate-900 rounded-xl font-bold text-xs border border-amber-300 shadow";
+        } else {
+          btn.className = "py-2 bg-slate-800 text-white rounded-xl font-bold text-xs border border-white/10";
+        }
+      });
+    }
+
+    function toggleLockCurrentGameWithPIN() {
+      if (!currentSettingsGameId) return;
+      const data = gameData[currentSettingsGameId];
+
+      if (data.locked) {
+        data.locked = false;
+        data.pin = '';
+      } else {
+        const pin = prompt("Crea un PIN numérico o alfanumérico para este juego:");
+        if (pin && pin.trim()) {
+          data.locked = true;
+          data.pin = pin.trim();
+        }
+      }
+      localStorage.setItem('rg_gameData', JSON.stringify(gameData));
+      updateGameCardsUI();
+      openGameSettingsModal(currentSettingsGameId);
+    }
+
+    function assignGameToList(listIdx) {
+      if (!currentSettingsGameId) return;
+      gameData[currentSettingsGameId].list = listIdx;
+      localStorage.setItem('rg_gameData', JSON.stringify(gameData));
+    }
+
+    function startVoiceRecognition() {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert("Tu navegador no soporta el dictado por voz.");
+        return;
+      }
+
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(() => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = currentLang === 'es' ? 'es-ES' : 'en-US';
+
+        const btnMic = document.getElementById('btn-mic');
+        btnMic.classList.add('text-red-400', 'animate-pulse');
+
+        recognition.onresult = (event) => {
+          const text = event.results[0][0].transcript;
+          document.getElementById('ai-input').value = text;
+          btnMic.classList.remove('text-red-400', 'animate-pulse');
+          sendAIMessage();
+        };
+
+        recognition.onerror = () => {
+          btnMic.classList.remove('text-red-400', 'animate-pulse');
+        };
+
+        recognition.start();
+      }).catch(() => {
+        alert("Se requiere permiso de micrófono para esta opción.");
+      });
+    }
+
+    /* ==========================================
+       CONTROL DE PESTAÑAS (NAVEGACIÓN)
+       ========================================== */
+    function switchTab(tabId) {
+      initAudio();
+      playSFX('pop');
+
+      const tabs = ['minigames', 'lists', 'store', 'chill', 'account', 'ai', 'settings'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`sec-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.add('hidden');
+        if (btn) {
+          btn.className = "nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-purple-900/40 text-white shadow-lg btn-bounce";
+        }
+      });
+
+      const activeSec = document.getElementById(`sec-${tabId}`);
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.className = "nav-btn py-2 px-4 rounded-2xl font-game text-xs md:text-sm flex items-center gap-2 bg-white text-purple-900 shadow-lg btn-bounce";
+      }
+
+      if (tabId === 'chill') initChillCanvas();
+      if (tabId === 'lists') renderListsTab();
+      if (tabId === 'store') renderStoreTab();
+    }
+
+    /* ==========================================
+       MODALES GENERACIONES DE PIN / ALERTAS
+       ========================================== */
+    let currentModalCallback = null;
+    let expectedPIN = '';
+
+    function showModal(title, desc, icon = '🔒', onConfirm = null) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = desc;
+      document.getElementById('modal-icon').innerText = icon;
+      document.getElementById('pin-input-wrapper').classList.add('hidden');
+      document.getElementById('modal-container').classList.remove('hidden');
+
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    function promptPINModal(title, desc, pin, onSuccess) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = desc;
+      document.getElementById('modal-icon').innerText = '🔒';
+      
+      const pinWrapper = document.getElementById('pin-input-wrapper');
+      const pinInput = document.getElementById('modal-pin-input');
+      const pinError = document.getElementById('pin-error');
+      
+      pinWrapper.classList.remove('hidden');
+      pinInput.value = '';
+      pinError.classList.add('hidden');
+      document.getElementById('modal-container').classList.remove('hidden');
+
+      expectedPIN = pin;
+      currentModalCallback = onSuccess;
+
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        if (pinInput.value === expectedPIN) {
+          closeModal();
+          if (currentModalCallback) currentModalCallback();
+        } else {
+          pinError.classList.remove('hidden');
+          playSFX('bomb');
+        }
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('modal-container').classList.add('hidden');
+    }
+
+    function openForgotPasswordModal() {
+      playSFX('pop');
+      document.getElementById('forgot-pass-modal').classList.remove('hidden');
+      switchRecoverMethod('sms');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgot-pass-modal').classList.add('hidden');
+    }
+
+    /* ==========================================
+       MINIJUEGO: LLUVIA DE PAN
+       ========================================== */
+    let breadScore = 0;
+    let breadTimeLeft = 30;
+    let breadTimerInterval = null;
+    let breadItemInterval = null;
+
+    function runBreadGame() {
+      initAudio();
+      playSFX('coin');
+      const canvas = document.getElementById('bread-canvas');
+      const overlay = document.getElementById('bread-start-overlay');
+      overlay.classList.add('hidden');
+
+      breadScore = 0;
+      document.getElementById('bread-score').innerText = 0;
+
+      const diff = gameData.bread.difficulty;
+      const timerWrapper = document.getElementById('bread-timer-wrapper');
+
+      if (diff === 'easy') {
+        timerWrapper.classList.add('hidden');
+      } else {
+        timerWrapper.classList.remove('hidden');
+        breadTimeLeft = 30;
+        document.getElementById('bread-timer').innerText = breadTimeLeft;
+
+        if (breadTimerInterval) clearInterval(breadTimerInterval);
+        breadTimerInterval = setInterval(() => {
+          breadTimeLeft--;
+          document.getElementById('bread-timer').innerText = breadTimeLeft;
+          if (breadTimeLeft <= 0) {
+            endBreadGame();
+          }
+        }, 1000);
+      }
+
+      const spawnRate = diff === 'hard' ? 400 : (diff === 'easy' ? 900 : 650);
+      if (breadItemInterval) clearInterval(breadItemInterval);
+      breadItemInterval = setInterval(() => spawnBreadItem(canvas, diff), spawnRate);
+    }
+
+    function spawnBreadItem(canvas, diff) {
+      const item = document.createElement('div');
+      const isBomb = Math.random() < (diff === 'hard' ? 0.35 : 0.15);
+      
+      item.innerText = isBomb ? '💣' : '🍞';
+      item.className = "absolute text-3xl select-none cursor-pointer floating";
+      item.style.left = `${Math.random() * (canvas.clientWidth - 40)}px`;
+      item.style.top = `-40px`;
+      canvas.appendChild(item);
+
+      let pos = -40;
+      const speed = Math.random() * 2 + (diff === 'hard' ? 3.5 : 2);
+
+      const anim = setInterval(() => {
+        pos += speed;
+        item.style.top = `${pos}px`;
+
+        if (pos > canvas.clientHeight) {
+          clearInterval(anim);
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }
+      }, 16);
+
+      item.onclick = (e) => {
+        e.stopPropagation();
+        clearInterval(anim);
+        if (item.parentNode) item.parentNode.removeChild(item);
+
+        if (isBomb) {
+          playSFX('bomb');
+          breadScore = Math.max(0, breadScore - 15);
+        } else {
+          playSFX('coin');
+          breadScore += 10;
+          addCoins(5);
+        }
+        document.getElementById('bread-score').innerText = breadScore;
+      };
+    }
+
+    function endBreadGame() {
+      if (breadTimerInterval) clearInterval(breadTimerInterval);
+      if (breadItemInterval) clearInterval(breadItemInterval);
+
+      const canvas = document.getElementById('bread-canvas');
+      const items = canvas.querySelectorAll('div:not(#bread-start-overlay)');
+      items.forEach(i => i.remove());
+
+      const overlay = document.getElementById('bread-start-overlay');
+      overlay.querySelector('h3').innerText = "¡Juego Terminado!";
+      overlay.querySelector('p').innerText = `Puntuación obtenida: ${breadScore} pts`;
+      overlay.classList.remove('hidden');
+    }
+
+    /* ==========================================
+       SECCIÓN DE CUENTA & AUTENTICACIÓN
+       ========================================== */
+    let authMode = 'login';
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const emailField = document.getElementById('field-email');
+      const submitBtn = document.getElementById('acc-submit-btn');
+
+      if (mode === 'login') {
+        loginTab.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-900";
+        signupTab.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300";
+        emailField.classList.add('hidden');
+        submitBtn.innerText = "Entrar";
+      } else {
+        signupTab.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-900";
+        loginTab.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-300";
+        emailField.classList.remove('hidden');
+        submitBtn.innerText = "Registrarse";
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const user = document.getElementById('acc-user-input').value.trim();
+      const pass = document.getElementById('acc-pass-input').value;
+      const email = document.getElementById('acc-email-input').value.trim() || `${user.toLowerCase()}@gamer.com`;
+
+      if (authMode === 'signup') {
+        userAccount = {
+          username: user,
+          email: email,
+          password: pass,
+          id: '#' + Math.floor(100000 + Math.random() * 900000),
+          avatar: '🎮',
+          date: new Date().toLocaleDateString()
+        };
+        localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+        playSFX('coin');
+        alert("¡Cuenta creada exitosamente!");
+      } else {
+        if (!userAccount || userAccount.username !== user || userAccount.password !== pass) {
+          playSFX('bomb');
+          alert("Usuario o contraseña incorrectos.");
+          return;
+        }
+        playSFX('coin');
+      }
+
+      updateAccountUI();
+    }
+
+    function loginWithSocialProvider(provider) {
+      userAccount = {
+        username: `${provider}_Player`,
+        email: `player@${provider.toLowerCase()}.com`,
+        password: 'social_login',
+        id: '#' + Math.floor(100000 + Math.random() * 900000),
+        avatar: provider === 'Google' ? '🌐' : (provider === 'Facebook' ? '📘' : '🍏'),
+        date: new Date().toLocaleDateString()
+      };
+      localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+      playSFX('coin');
+      alert(`Sesión iniciada con ${provider}`);
+      updateAccountUI();
+    }
+
+    function updateAccountUI() {
+      const loggedOut = document.getElementById('account-logged-out');
+      const loggedIn = document.getElementById('account-logged-in');
+
+      if (userAccount) {
+        loggedOut.classList.add('hidden');
+        loggedIn.classList.remove('hidden');
+        document.getElementById('profile-name').innerText = userAccount.username;
+        document.getElementById('profile-id').innerText = `ID: ${userAccount.id}`;
+        document.getElementById('profile-email').innerText = userAccount.email;
+        document.getElementById('profile-date').innerText = userAccount.date || 'Hoy';
+        
+        const avatarContainer = document.getElementById('profile-avatar-container');
+        if (userAccount.avatar.startsWith('data:image')) {
+          avatarContainer.innerHTML = `<img src="${userAccount.avatar}" class="w-full h-full object-cover rounded-full">`;
+        } else {
+          avatarContainer.innerHTML = `<span id="profile-avatar-emoji">${userAccount.avatar}</span>`;
+        }
+      } else {
+        loggedIn.classList.add('hidden');
+        loggedOut.classList.remove('hidden');
+      }
+    }
+
+    function confirmLogoutAccount() {
+      showModal("¿Cerrar Sesión?", "¿Deseas cerrar tu sesión actual?", '🚪', () => {
+        userAccount = null;
+        localStorage.removeItem('rg_userAccount');
+        updateAccountUI();
+        playSFX('pop');
+      });
+    }
+
+    function toggleEditProfileSection() {
+      const box = document.getElementById('edit-profile-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden') && userAccount) {
+        document.getElementById('edit-user-input').value = userAccount.username;
+        document.getElementById('edit-email-input').value = userAccount.email;
+      }
+    }
+
+    function saveProfileChanges() {
+      const newName = document.getElementById('edit-user-input').value.trim();
+      const newEmail = document.getElementById('edit-email-input').value.trim();
+      const currPass = document.getElementById('edit-curr-pass').value;
+      const newPass = document.getElementById('edit-new-pass').value;
+
+      if (!userAccount || userAccount.password !== currPass) {
+        playSFX('bomb');
+        alert("La contraseña actual es incorrecta.");
+        return;
+      }
+
+      if (newName) userAccount.username = newName;
+      if (newEmail) userAccount.email = newEmail;
+      if (newPass) userAccount.password = newPass;
+
+      localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+      playSFX('coin');
+      alert("Perfil actualizado correctamente.");
+      toggleEditProfileSection();
+      updateAccountUI();
+    }
+
+    /* ==========================================
+       EDITOR DE AVATAR (CANVAS)
+       ========================================== */
+    let avatarCanvasCtx = null;
+    let currentAvatarBase = '🎮';
+    let canvasOverlays = [];
+
+    function openAvatarEditorModal() {
+      document.getElementById('avatar-editor-modal').classList.remove('hidden');
+      const canvas = document.getElementById('avatar-canvas');
+      avatarCanvasCtx = canvas.getContext('2d');
+      drawAvatarCanvas();
+    }
+
+    function closeAvatarEditorModal() {
+      document.getElementById('avatar-editor-modal').classList.add('hidden');
+    }
+
+    function selectPresetAvatar(emoji) {
+      currentAvatarBase = emoji;
+      drawAvatarCanvas();
+    }
+
+    function loadAvatarFromFile(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            currentAvatarBase = img;
+            drawAvatarCanvas();
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function drawAvatarCanvas() {
+      if (!avatarCanvasCtx) return;
+      const canvas = document.getElementById('avatar-canvas');
+      avatarCanvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (typeof currentAvatarBase === 'string') {
+        avatarCanvasCtx.fillStyle = '#1e293b';
+        avatarCanvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+        avatarCanvasCtx.font = '80px sans-serif';
+        avatarCanvasCtx.textAlign = 'center';
+        avatarCanvasCtx.textBaseline = 'middle';
+        avatarCanvasCtx.fillText(currentAvatarBase, canvas.width / 2, canvas.height / 2);
+      } else {
+        avatarCanvasCtx.drawImage(currentAvatarBase, 0, 0, canvas.width, canvas.height);
+      }
+
+      canvasOverlays.forEach(o => {
+        avatarCanvasCtx.font = '24px "Fredoka One", cursive';
+        avatarCanvasCtx.fillStyle = '#fbbf24';
+        avatarCanvasCtx.fillText(o.text, o.x, o.y);
+      });
+    }
+
+    function addTextToAvatarCanvas() {
+      const text = document.getElementById('avatar-text-input').value.trim();
+      if (text) {
+        canvasOverlays.push({ text, x: 110, y: 190 });
+        document.getElementById('avatar-text-input').value = '';
+        drawAvatarCanvas();
+      }
+    }
+
+    function addEmojiToAvatarCanvas(emoji) {
+      canvasOverlays.push({ text: emoji, x: Math.random() * 150 + 30, y: Math.random() * 150 + 30 });
+      drawAvatarCanvas();
+    }
+
+    function clearCanvasOverlays() {
+      canvasOverlays = [];
+      drawAvatarCanvas();
+    }
+
+    function saveCustomAvatar() {
+      const canvas = document.getElementById('avatar-canvas');
+      const dataUrl = canvas.toDataURL();
+      if (userAccount) {
+        userAccount.avatar = dataUrl;
+        localStorage.setItem('rg_userAccount', JSON.stringify(userAccount));
+        updateAccountUI();
+      }
+      closeAvatarEditorModal();
+    }
+
+    /* ==========================================
+       SISTEMA DE IDIOMAS & ASISTENTE IA
+       ========================================== */
+    const translations = {
+      es: {
+        lbl_pts: 'pts',
+        tab_games: 'Juegos',
+        tab_lists: 'Listas',
+        tab_store: 'Tienda',
+        tab_chill: 'Relax',
+        tab_account: 'Cuenta',
+        tab_ai: 'Ayuda IA',
+        tab_settings: 'Ajustes',
+        btn_play: '¡JUGAR!',
+        btn_back: 'Volver',
+        btn_start: 'Empezar',
+        lbl_score: 'Puntos',
+        lbl_time: 'Tiempo',
+        lbl_pairs: 'Parejas',
+        lbl_lang: 'Idioma / Language',
+        lbl_bg_music: 'Música de Fondo',
+        lbl_sfx: 'Efectos de Sonido',
+        lbl_volume: 'Volumen General',
+        lbl_style: 'Estilo Visual',
+        btn_reset_settings: 'Restablecer Ajustes',
+        btn_reset_scores: 'Eliminar Puntajes'
+      },
+      en: {
+        lbl_pts: 'pts',
+        tab_games: 'Games',
+        tab_lists: 'Lists',
+        tab_store: 'Store',
+        tab_chill: 'Chill Zone',
+        tab_account: 'Account',
+        tab_ai: 'AI Help',
+        tab_settings: 'Settings',
+        btn_play: 'PLAY!',
+        btn_back: 'Back',
+        btn_start: 'Start',
+        lbl_score: 'Score',
+        lbl_time: 'Time',
+        lbl_pairs: 'Pairs',
+        lbl_lang: 'Language / Idioma',
+        lbl_bg_music: 'Background Music',
+        lbl_sfx: 'Sound Effects',
+        lbl_volume: 'Master Volume',
+        lbl_style: 'Visual Style',
+        btn_reset_settings: 'Reset Settings',
+        btn_reset_scores: 'Clear Scores'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      localStorage.setItem('rg_lang', currentLang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.getElementById('btn-lang').innerText = currentLang === 'es' ? 'Español 🇲🇽' : 'English 🇺🇸';
+      const t = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerText = t[key];
+      });
+    }
+
+    function sendAIMessage() {
+      const input = document.getElementById('ai-input');
+      const query = input.value.trim();
+      if (!query) return;
+
+      playSFX('pop');
+      const chatBox = document.getElementById('ai-chat-box');
+
+      chatBox.innerHTML += `
+        <div class="flex gap-3 items-start justify-end">
+          <div class="bg-cyan-600 p-3 rounded-2xl rounded-tr-none max-w-[80%] text-white">
+            ${query}
+          </div>
+        </div>
+      `;
+
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      setTimeout(() => {
+        let reply = "Para ganar más monedas, juega a *Clicker Veloz* o completa *Memo-Pan*. ¡También puedes canjear cosméticos en la tienda!";
+        if (query.toLowerCase().includes('pan') || query.toLowerCase().includes('lluvia')) {
+          reply = "En *Lluvia de Pan*, atrapa los panes 🍞 y evita las bombas 💣 para no perder puntos.";
+        } else if (query.toLowerCase().includes('reflejo') || query.toLowerCase().includes('flash')) {
+          reply = "En *Reflejos Flash*, mantente atento y pulsa la pantalla en cuanto la luz cambie a color verde 🟢.";
+        } else if (query.toLowerCase().includes('cuenta') || query.toLowerCase().includes('contraseña')) {
+          reply = "Puedes administrar tus datos de usuario desde la sección **Cuenta**. Si olvidaste tu clave, usa la opción de recuperación por SMS, Email o Clave Antigua.";
+        }
+
+        chatBox.innerHTML += `
+          <div class="flex gap-3 items-start">
+            <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-slate-900 font-bold shrink-0">🤖</div>
+            <div class="bg-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[80%] text-slate-200">
+              ${reply}
+            </div>
+          </div>
+        `;
+        playSFX('coin');
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 600);
+    }
+
+    // Inicialización general al cargar la página
+    window.onload = () => {
+      updateAccountUI();
+      updateGameCardsUI();
+      applyLanguage();
+    };
+  </script>
+</body>
+</html>```
