@@ -1,20 +1,9 @@
-- name: Configurar Java 17
-uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '17'
-- name: Compilar APK firmado con Cordova
-run: |
-npm install -g cordova
-cordova create app com.superjuego.randomdeluxe "SuperJuegoRandom"
-cp index.html app/www/index.html
-cd app
-cordova platform add android
-keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias superjuego -storepass 123456 -keypass 123456 -dname "CN=SuperJuego, OU=Games, O=RandomStudio, L=Miranda, S=Carabobo, C=VE"
-cordova build android --release -- --keystore=release-key.jks --storePassword=123456 --alias=superjuego --password=123456 --packageType=apk
-- name: Subir APK firmado para Galaxy Store
-uses: actions/upload-artifact@v4
-with:
-name: SuperJuegoRandom-GalaxyStore-APK
-path: app/platforms/android/app/build/outputs/apk/release/app-release.apk
+name: Build Signed APK for Galaxy Store
+on:
+push:
+branches: [ main, master, principal ]
+workflow_dispatch:
+jobs:
+build:
+runs-on: ubuntu-latest
 ... existing code ...
