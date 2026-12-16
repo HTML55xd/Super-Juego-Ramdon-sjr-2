@@ -7,7 +7,7 @@ jobs:
 build:
 runs-on: ubuntu-latest
 steps:
-- name: Descargar código del repositorio
+- name: Descargar codigo del repositorio
 uses: actions/checkout@v4
 - name: Configurar Node.js
 uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ uses: actions/upload-artifact@v4
 with:
 name: SuperJuegoRandom-GalaxyStore-APK
 path: app/platforms/android/app/build/outputs/apk/release/app-release.apk
-- name: Guardar llave de firma (JKS) para futuras actualizaciones
+- name: Guardar llave de firma JKS para futuras actualizaciones
 uses: actions/upload-artifact@v4
 with:
 name: Firma-Seguridad-JKS
