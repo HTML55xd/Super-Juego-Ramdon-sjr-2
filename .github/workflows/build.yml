@@ -43,11 +43,16 @@ jobs:
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
-          elif [ -f "sjr.index.html" ]; then
-            cp sjr.index.html www/index.html
           else
-            echo "No se encontro index.html"
-            exit 1
+            FIRST_HTML=$(ls *.html 2>/dev/null | head -n 1)
+            if [ -n "$FIRST_HTML" ]; then
+              echo "Usando $FIRST_HTML como index.html"
+              cp "$FIRST_HTML" www/index.html
+            else
+              echo "Archivos en el repositorio:"
+              ls -la
+              exit 1
+            fi
           fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
