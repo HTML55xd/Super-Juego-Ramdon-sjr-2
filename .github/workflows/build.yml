@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Configurar Java 17
+      - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Instalar Android SDK y herramientas
         run: |
@@ -76,7 +76,7 @@ jobs:
             -validity 10000 \
             -storepass SuperJuego123 \
             -keypass SuperJuego123 \
-            -dname "CN=SuperJuegoRandom, OU=Games, O=SuperJuego, L=Miranda, S=Carabobo, C=VE"
+            -dname "CN=SuperJuegoRandom, OU=Games, O=SuperJuego, L=Miranda, ST=Carabobo, C=VE"
           ./gradlew assembleRelease -x lintVitalRelease -x lintVitalReportRelease
           ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
           SIGNED_APK="app/build/outputs/apk/release/SuperJuegoRandom-signed.apk"
